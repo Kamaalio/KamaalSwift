@@ -1,6 +1,6 @@
 # Develop and test
 
-Use Xcode with Swift 6.1 or later, `just`, Python 3, SwiftLint, and SwiftFormat.
+Use Xcode with Swift 6.2 or later, `just`, Python 3, SwiftLint, and SwiftFormat.
 Initialize the lint checker submodule before running lint.
 
 ```sh

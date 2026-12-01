@@ -1,6 +1,6 @@
 # Get started
 
-KamaalSwift uses Swift 6.1 or later. The [package manifest](../Package.swift)
+KamaalSwift uses Swift 6.2 or later. The [package manifest](../Package.swift)
 declares macOS 13, iOS 16, and watchOS 7 deployment floors. Check the guide for
 the product you use for APIs that require a specific platform or OS version.
 

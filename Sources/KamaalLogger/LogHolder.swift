@@ -13,12 +13,19 @@ public actor LogHolder {
     private let storage: Storage
 
     private final class Storage: @unchecked Sendable {
-        // The lock protects the queue from synchronous writes and actor-isolated snapshots.
+        // The lock keeps snapshots, subscription replay, and synchronous appends in insertion order.
         private let lock = NSLock()
         private var items: Queue<HoldedLog>
+        private var subscribers: [UUID: AsyncStream<HoldedLog>.Continuation] = [:]
 
         init(max: Int?) {
             self.items = .init(max: max)
+        }
+
+        deinit {
+            for subscriber in self.subscribers.values {
+                subscriber.finish()
+            }
         }
 
         var logs: [HoldedLog] {
@@ -31,6 +38,39 @@ public actor LogHolder {
                     return
                 }
                 self.items.enqueue(log)
+                for subscriber in self.subscribers.values {
+                    subscriber.yield(log)
+                }
+            }
+        }
+
+        func logEntries() -> AsyncStream<HoldedLog> {
+            self.lock.withLock {
+                let limit = self.items.max
+                let policy: AsyncStream<HoldedLog>.Continuation.BufferingPolicy =
+                    limit.map { .bufferingNewest(Swift.max($0, 0)) } ?? .unbounded
+                let (stream, continuation) = AsyncStream<HoldedLog>.makeStream(bufferingPolicy: policy)
+                if let limit, limit <= 0 {
+                    continuation.finish()
+                    return stream
+                }
+
+                let id = UUID()
+                continuation.onTermination = { [weak self] _ in
+                    // Termination can race with a yield while the lock is held.
+                    Task { self?.removeSubscriber(id) }
+                }
+                for entry in self.items.array {
+                    continuation.yield(entry)
+                }
+                self.subscribers[id] = continuation
+                return stream
+            }
+        }
+
+        private func removeSubscriber(_ id: UUID) {
+            self.lock.withLock {
+                self.subscribers[id] = nil
             }
         }
     }
@@ -43,6 +83,14 @@ public actor LogHolder {
     /// A snapshot in insertion order, from oldest to newest.
     public var logs: [HoldedLog] {
         self.storage.logs
+    }
+
+    /// Replays buffered entries, then delivers new entries in insertion order.
+    /// Each stream keeps at most the holder's configured capacity of unread entries,
+    /// dropping the oldest unread entries when the consumer falls behind.
+    /// The stream finishes when the holder is released or capture is disabled.
+    public func logEntries() -> AsyncStream<HoldedLog> {
+        self.storage.logEntries()
     }
 
     nonisolated func addLog(_ log: HoldedLog) {
