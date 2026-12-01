@@ -31,9 +31,45 @@ let jsonObjects = try entry?.jsonObjects()
 | `LogField` | Stores text or an `Encodable` value as formatted JSON. Failed encoding produces a marker and the remaining entry is still captured. |
 | `@LogValue` | Records initialization, reads, and writes at the chosen `LogLevels` severity. Use it with values that are safe to log. |
 
-For an on-device log history, start consuming the stream from `await LogHolder.shared.logEntries()`
-at app startup. Apply the app’s privacy policy before writing, and enforce the
-retention limit when combining restored history with new entries.
+## Persistent app logs
+
+Give the app one holder and use it to create loggers named for each calling type.
+A persistence filter can approve, redact, or drop an entry. The example uses
+an allowlist of messages that are safe to store.
+
+```swift
+import Foundation
+import KamaalLogger
+
+enum AppLogging {
+    static let holder = LogHolder(
+        max: 100,
+        persistence: LogPersistence(fileURL: historyFile) { entry in
+            guard entry.message == "collection.loaded" else { return nil }
+            return entry
+        }
+    )
+
+    private static let historyFile = URL.applicationSupportDirectory
+        .appendingPathComponent("AppLogs/history.json")
+
+    static func logger(from type: (some Any).Type) -> KamaalLogger {
+        KamaalLogger(from: type, holder: holder)
+    }
+}
+
+struct CollectionLoader {
+    private static let logger = AppLogging.logger(from: Self.self)
+}
+
+let recentEntries = await AppLogging.holder.logs
+```
+
+The holder restores saved entries before capturing new ones and applies the
+same limit to both. Only approved messages and public fields go to disk.
+Writes are atomic and happen in the background. Use
+`try await AppLogging.holder.flush()` when a caller needs to wait for the pending
+write or handle an I/O failure.
 
 Fields default to private. Only trusted developer tooling should use
 `includingPrivate: true`. Choose safe log messages and field names, since the

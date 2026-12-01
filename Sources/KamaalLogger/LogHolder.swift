@@ -12,14 +12,24 @@ import KamaalStructures
 public actor LogHolder {
     private let storage: Storage
 
+    private struct Entry {
+        let captured: HoldedLog
+        let persisted: HoldedLog?
+    }
+
     private final class Storage: @unchecked Sendable {
         // The lock keeps snapshots, subscription replay, and synchronous appends in insertion order.
         private let lock = NSLock()
-        private var items: Queue<HoldedLog>
+        private let history: PersistentLogFile?
+        private var needsRestore: Bool
+        private var items: Queue<Entry>
         private var subscribers: [UUID: AsyncStream<HoldedLog>.Continuation] = [:]
 
-        init(max: Int?) {
+        init(max: Int?, history: PersistentLogFile?) {
+            self.history = history
+            self.needsRestore = history != nil
             self.items = .init(max: max)
+            try? self.restoreIfNeeded()
         }
 
         deinit {
@@ -29,23 +39,57 @@ public actor LogHolder {
         }
 
         var logs: [HoldedLog] {
-            self.lock.withLock { self.items.array }
+            self.lock.withLock {
+                try? self.restoreIfNeeded()
+                return self.items.array.map(\.captured)
+            }
         }
 
         func append(_ log: HoldedLog) {
+            let approved = self.history?.approvedEntry(log)
             self.lock.withLock {
                 if let max = self.items.max, max <= 0 {
                     return
                 }
-                self.items.enqueue(log)
+                try? self.restoreIfNeeded()
+                let evictsSavedEntry = self.items.count == self.items.max && self.items.array.first?.persisted != nil
+                self.items.enqueue(Entry(captured: log, persisted: approved))
+                if !self.needsRestore, approved != nil || evictsSavedEntry {
+                    self.enqueueHistory()
+                }
                 for subscriber in self.subscribers.values {
                     subscriber.yield(log)
                 }
             }
         }
 
+        func flush() async throws {
+            try self.lock.withLock { try self.restoreIfNeeded() }
+            try await self.history?.flush()
+        }
+
+        private func restoreIfNeeded() throws {
+            guard self.needsRestore, let history, let limit = self.items.max else { return }
+            let saved = try history.restore()
+            let captured = self.items.array
+            let restored = saved.suffix(limit).map { Entry(captured: $0, persisted: $0) }
+            self.items = .init(max: limit)
+            for entry in (restored + captured).suffix(limit) {
+                self.items.enqueue(entry)
+            }
+            self.needsRestore = false
+            if !captured.isEmpty {
+                self.enqueueHistory()
+            }
+        }
+
+        private func enqueueHistory() {
+            self.history?.enqueue(self.items.array.compactMap(\.persisted))
+        }
+
         func logEntries() -> AsyncStream<HoldedLog> {
             self.lock.withLock {
+                try? self.restoreIfNeeded()
                 let limit = self.items.max
                 let policy: AsyncStream<HoldedLog>.Continuation.BufferingPolicy =
                     limit.map { .bufferingNewest(Swift.max($0, 0)) } ?? .unbounded
@@ -61,7 +105,7 @@ public actor LogHolder {
                     Task { self?.removeSubscriber(id) }
                 }
                 for entry in self.items.array {
-                    continuation.yield(entry)
+                    continuation.yield(entry.captured)
                 }
                 self.subscribers[id] = continuation
                 return stream
@@ -77,7 +121,20 @@ public actor LogHolder {
 
     /// A nil limit retains all entries. A nonpositive limit disables buffering.
     public init(max: Int? = 100) {
-        self.storage = Storage(max: max)
+        self.storage = Storage(max: max, history: nil)
+    }
+
+    /// Restores an on-device history and writes approved entries in the background.
+    /// The limit applies to restored and newly captured entries together.
+    /// A nonpositive limit disables capture and leaves the file untouched.
+    public init(max: Int = 100, persistence: LogPersistence) {
+        let history = max > 0 ? PersistentLogFile(configuration: persistence) : nil
+        self.storage = Storage(max: max, history: history)
+    }
+
+    /// Writes pending history or throws if the file is unavailable.
+    public func flush() async throws {
+        try await self.storage.flush()
     }
 
     /// A snapshot in insertion order, from oldest to newest.
@@ -123,7 +180,8 @@ public struct HoldedLog: Hashable, Sendable {
         self.init(label: label, level: level, message: message, timestamp: timestamp, fields: [])
     }
 
-    init(label: String, level: LogLevels, message: String, timestamp: Date, fields: [LogField]) {
+    /// Creates an entry with structured fields for use in a persistence filter.
+    public init(label: String, level: LogLevels, message: String, timestamp: Date, fields: [LogField]) {
         self.label = label
         self.level = level
         self.message = message

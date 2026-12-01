@@ -7,7 +7,7 @@ public struct LogField: Hashable, Sendable {
         case `private`
     }
 
-    public enum Value: Hashable, Sendable {
+    public enum Value: Codable, Hashable, Sendable {
         case text(String)
         case json(Data)
         case encodingFailed
@@ -37,6 +37,12 @@ public struct LogField: Hashable, Sendable {
     public init(_ name: String, object: some Encodable, privacy: Privacy = .private) {
         self.name = name
         self.value = (try? Self.encodeJSON(object)).map(Value.json) ?? .encodingFailed
+        self.privacy = privacy
+    }
+
+    init(name: String, value: Value, privacy: Privacy) {
+        self.name = name
+        self.value = value
         self.privacy = privacy
     }
 
