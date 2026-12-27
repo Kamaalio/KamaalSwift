@@ -1,0 +1,80 @@
+Sources/KamaalUtils/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_7fbddb6e8e8417 1-21
+Package.swift
+  s_ef4d5113dd68e7::t_9cf40a86250f79 81,87,93,99,105,111,123,129,154,160,166,172,210-228
+  s_ef4d5113dd68e7::t_291fbaa208eac9 117,147
+README.md
+  s_ef4d5113dd68e7::t_6d062cf675a213 23-38
+Sources/KamaalAPIServices/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_e84c48b800b969 1-12
+Sources/KamaalAlgorithms/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_babce34e192b64 1-12
+Sources/KamaalBrowser/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_e7ef2b000bd548 1-12
+Sources/KamaalCloud/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_3e0cee0b9a0213 1-12
+Sources/KamaalCoreData/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_e81d8408cc727c 1-12
+Sources/KamaalExtensions/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_14e5d36b97e2a2 1-12
+Sources/KamaalLogger/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_50fc18b17d5820 1-12
+Sources/KamaalNavigation/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_0c824e0e94df38 1-12
+Sources/KamaalNetworker/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_56cc5faaa16000 1-12
+Sources/KamaalPopUp/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_d381e037bc2743 1-12
+Sources/KamaalSettings/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_5365b374a169a3 1-25
+Sources/KamaalStructures/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_b279589d3c60b9 1-12
+Sources/KamaalUI/PrivacyInfo.xcprivacy
+  s_ef4d5113dd68e7::t_4cc4f6cec6b2b2 1-12
+Tests/PrivacyManifestTests/KamaalAPIServicesPrivacyTests.swift
+  s_ef4d5113dd68e7::t_761380d4e6840b 1-11
+Tests/PrivacyManifestTests/KamaalAlgorithmsPrivacyTests.swift
+  s_ef4d5113dd68e7::t_d950dfe5479c27 1-11
+Tests/PrivacyManifestTests/KamaalBrowserPrivacyTests.swift
+  s_ef4d5113dd68e7::t_31336ac2eb194e 1-11
+Tests/PrivacyManifestTests/KamaalCloudPrivacyTests.swift
+  s_ef4d5113dd68e7::t_d8e8eab914a9d2 1-11
+Tests/PrivacyManifestTests/KamaalCoreDataPrivacyTests.swift
+  s_ef4d5113dd68e7::t_04e0e7339c8776 1-11
+Tests/PrivacyManifestTests/KamaalExtensionsPrivacyTests.swift
+  s_ef4d5113dd68e7::t_f57a40f182c43d 1-11
+Tests/PrivacyManifestTests/KamaalLoggerPrivacyTests.swift
+  s_ef4d5113dd68e7::t_595136a78f7c54 1-11
+Tests/PrivacyManifestTests/KamaalNavigationPrivacyTests.swift
+  s_ef4d5113dd68e7::t_2f818febd485a6 1-11
+Tests/PrivacyManifestTests/KamaalNetworkerPrivacyTests.swift
+  s_ef4d5113dd68e7::t_b28e908c132b09 1-11
+Tests/PrivacyManifestTests/KamaalPopUpPrivacyTests.swift
+  s_ef4d5113dd68e7::t_94346de3627686 1-11
+Tests/PrivacyManifestTests/KamaalSettingsPrivacyTests.swift
+  s_ef4d5113dd68e7::t_95987063627881 1-11
+Tests/PrivacyManifestTests/KamaalStructuresPrivacyTests.swift
+  s_ef4d5113dd68e7::t_6079cf49e9aa2c 1-11
+Tests/PrivacyManifestTests/KamaalUIPrivacyTests.swift
+  s_ef4d5113dd68e7::t_3b9b1a33be2362 1-11
+Tests/PrivacyManifestTests/KamaalUtilsPrivacyTests.swift
+  s_ef4d5113dd68e7::t_28193b2bbe6b4f 1-11
+Tests/PrivacyManifestTests/PrivacyManifestTests.swift
+  s_ef4d5113dd68e7::t_81ce7e62059f7f 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "85d702e4814df5273a6c621645339d7337b7574b",
+  "prompts": {},
+  "sessions": {
+    "s_ef4d5113dd68e7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2b93d-7454-7a00-baec-341ef15fc5a7",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kamaal Farah <kamaal.f1@gmail.com>"
+    }
+  }
+}
