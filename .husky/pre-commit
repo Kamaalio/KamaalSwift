@@ -1,4 +1,1 @@
-#!/usr/bin/env sh
-. "$(dirname -- "$0")/_/husky.sh"
-
-just format
+git-format-staged --formatter 'swiftformat stdin --stdinpath {}' '*.swift'

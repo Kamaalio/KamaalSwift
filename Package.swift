@@ -68,9 +68,9 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/simibac/ConfettiSwiftUI.git", "2.0.0" ..< "3.0.0"),
+        .package(url: "https://github.com/simibac/ConfettiSwiftUI.git", from: "3.0.0"),
         .package(
-            url: "https://github.com/mattgallagher/CwlPreconditionTesting.git", "2.0.0" ..< "3.0.0",
+            url: "https://github.com/mattgallagher/CwlPreconditionTesting.git", from: "2.2.2",
         ),
     ],
     targets: [
