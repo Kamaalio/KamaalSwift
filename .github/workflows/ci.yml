@@ -1,6 +1,9 @@
 name: CI
 on: push
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{ github.ref }}
   cancel-in-progress: true
@@ -13,15 +16,20 @@ jobs:
     name: quality
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           submodules: recursive
 
-      - uses: taiki-e/install-action@just
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
+        with:
+          tool: just@1.60.0
+
+      - name: Install SwiftLint
+        run: brew install swiftlint
 
       - name: SwiftLint
-        run: |
-          just lint
+        run: just lint
 
       # - name: Build Example app
       #   env:
@@ -33,9 +41,13 @@ jobs:
     name: test
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: taiki-e/install-action@just
+      - uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
+        with:
+          tool: just@1.60.0
 
       - name: Select Xcode version
         run: |
@@ -53,7 +65,7 @@ jobs:
           just export-code-coverage
 
       - name: Upload coverage reports to Codecov
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage.lcov

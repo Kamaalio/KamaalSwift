@@ -12,34 +12,44 @@ test:
 export-code-coverage:
     #!/bin/zsh
 
-    APP_PATH=".build/debug/KamaalSwiftPackageTests.xctest/Contents/MacOS/KamaalSwiftPackageTests"
-    PROFILE_PATH=".build/debug/codecov/default.profdata"
+    binaries=(.build/debug/*.xctest/Contents/MacOS/*(N.))
+    if (( ! ${#binaries} )); then
+        echo "No test bundles found. Run just test first." >&2
+        exit 1
+    fi
+    objects=()
+    for binary in "${binaries[@]:1}"; do
+        objects+=(-object "$binary")
+    done
+    xcrun llvm-cov export -format=lcov "$binaries[1]" "${objects[@]}" -instr-profile .build/debug/codecov/default.profdata > coverage.lcov
 
-    xcrun llvm-cov export -format="lcov" "$APP_PATH" -instr-profile "$PROFILE_PATH" > coverage.lcov
+xcode-test: (xcode "-sdk" (env_var("SDK")) "build" "test")
 
-xcode-test:
+build-example: (xcode "build")
+
+[private]
+[positional-arguments]
+xcode +args:
     #!/bin/zsh
-
-    xcodebuild -scheme "$EXAMPLE_SCHEME" -configuration Debug -workspace  "$WORKSPACE" -sdk "$SDK" -destination "$DESTINATION" build test | xcpretty && exit ${PIPESTATUS[0]}
+    set -o pipefail
+    export GEM_HOME="$PWD/.build/gems"
+    export PATH="$PWD/.build/bin:$PATH"
+    xcodebuild -configuration Debug -workspace "$WORKSPACE" -scheme "$EXAMPLE_SCHEME" -destination "$DESTINATION" "$@" | xcpretty
 
 format:
     swiftformat .
 
 lint:
-    python3 Scripts/swiftlint_checker/main.py
-
-build-example:
-    #!/bin/zsh
-
-    xcodebuild -configuration Debug -workspace "$WORKSPACE" -scheme $EXAMPLE_SCHEME -destination "$DESTINATION" | xcpretty && exit ${PIPESTATUS[0]}
+    swiftlint lint
 
 bootstrap: install_system_dependencies install_node_modules
 
 [private]
 install_system_dependencies:
-    npm install -g pnpm
-    brew install swiftformat
+    brew bundle install
+    npm install -g "$(node -p 'require("./package.json").packageManager')"
+    gem install xcpretty --version 0.4.1 --no-document --install-dir "$PWD/.build/gems" --bindir "$PWD/.build/bin"
 
 [private]
 install_node_modules:
-    pnpm install
+    pnpm install --frozen-lockfile
