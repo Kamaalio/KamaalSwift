@@ -69,5 +69,7 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: ./coverage.lcov
+          # Preserve llvm-cov line counts for comparison with the existing baseline.
+          disable_file_fixes: true
           fail_ci_if_error: true
           verbose: true
