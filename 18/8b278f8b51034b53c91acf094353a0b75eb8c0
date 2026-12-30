@@ -1,0 +1,43 @@
+.husky/pre-commit
+  s_239632a42f5743::t_62a5154244fab9 1
+Package.swift
+  s_239632a42f5743::t_62a5154244fab9 71,73
+package.json
+  s_239632a42f5743::t_81951203cabe6c 6,8,14-15
+justfile
+  s_239632a42f5743::t_62a5154244fab9 38,52-53,58
+  s_239632a42f5743::t_11f55148fccfd4 15-24,30,44,54
+  s_239632a42f5743::t_5a363bb37814c4 29,31-32,43,45-46
+.github/workflows/ci.yml
+  s_239632a42f5743::t_81951203cabe6c 4-6,19,21,24-26,42-44,46-48,66
+KamaalSwift.xcworkspace/xcshareddata/swiftpm/Package.resolved
+  s_69bf72ab2e6cc4::t_20a560ddcb6ba4 2,9-10,18-19,27-28
+pnpm-lock.yaml
+  s_239632a42f5743::t_59da834e23db92 1-2,4-193,197-198,201-203,205-210
+Package.resolved
+  s_239632a42f5743::t_3d9747e6811534 2,9-10,18-19,27-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "188b278f8b51034b53c91acf094353a0b75eb8c0",
+  "prompts": {},
+  "sessions": {
+    "s_239632a42f5743": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c854-0518-7fd2-b0f5-a7de7fbb4274",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kamaal Farah <kamaal.f1@gmail.com>"
+    },
+    "s_69bf72ab2e6cc4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c352-8c0b-7d33-a927-0e61fe0a5dd6",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Kamaal Farah <kamaal.f1@gmail.com>"
+    }
+  }
+}
